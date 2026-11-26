@@ -5,12 +5,12 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.2</version>
+        <version>4.1.2</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.kpouer.waze.toll</groupId>
     <artifactId>toll-tool</artifactId>
-    <version>1.0.15</version>
+    <version>1.0.16</version>
     <name>toll-tool</name>
 
     <properties>
@@ -50,11 +50,6 @@
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>io</artifactId>
             <version>3.0.0-alpha3</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jspecify</groupId>
-            <artifactId>jspecify</artifactId>
-            <version>1.0.0</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
