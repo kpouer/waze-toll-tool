@@ -1,46 +1,272 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script
-            src="https://code.jquery.com/jquery-1.12.4.min.js"
-            integrity="sha256-ZosEbRLbNQzLpnKIkEdrPv7lOy9C27hHQ+Xp8a4MxAQ="
-            crossorigin="anonymous"></script>
     <meta charset="UTF-8">
-    <title>France</title>
-    <script language="JavaScript">
-
-function submit() {
-    $.ajax({
-      type: "POST",
-      url: "/updateMatrix/France",
-      data: $('#textarea_in').val(),
-      contentType: "application/json; charset=utf-8",
-      dataType: "json",
-      success:done,
-      error:fail
-    });
-}
-
-function done(data) {
-    $('#textarea_out').val(JSON.stringify(data.tolls));
-    $('#textarea_audit').val(data.audit);
-}
-
-function fail(data) {
-    $('#textarea_out').val("FAIL");
-    $('#textarea_audit').val(JSON.stringify(data));
-}
-
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>France – Waze toll tool</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<b>Input your json from https://tolls.waze.com/</b><br>
-<textarea id="textarea_in" cols="240" rows="20"></textarea>
-<br>
-<input type="button" onclick="submit()" value="Go"/><br>
-<b>Output</b><br>
-<textarea id="textarea_out" cols="240" rows="20"></textarea><br/>
-<b>Audit</b><br/>
-<textarea id="textarea_audit" cols="240" rows="20"></textarea>
+<header class="top">
+    <div class="inner">
+        <div class="logo">€</div>
+        <div>
+            <h1>🇫🇷 France</h1>
+            <div class="sub">Build entry/exit price matrices</div>
+        </div>
+        <nav><a href="index.html">← All countries</a></nav>
+    </div>
+</header>
+
+<main>
+    <section class="card">
+        <div class="card-head">
+            <span class="step">1</span>
+            <h2>Input</h2>
+            <span class="hint">JSON from <a href="https://tolls.waze.com/" target="_blank" rel="noopener">tolls.waze.com</a> — paste or drop a file</span>
+            <div class="actions">
+                <button class="btn" id="btn-open">Open file…</button>
+                <button class="btn" id="btn-format">Format</button>
+                <button class="btn" id="btn-clear">Clear</button>
+                <input type="file" id="file" accept=".json,application/json" class="hidden">
+            </div>
+        </div>
+        <textarea id="textarea_in" spellcheck="false" placeholder='[{"id": "...", "sections": [...], ...}]'></textarea>
+        <div class="toolbar">
+            <button class="btn primary" id="btn-go"><span class="spinner"></span>Build matrices</button>
+            <span class="status" id="status"></span>
+        </div>
+    </section>
+
+    <section class="card hidden" id="card-error">
+        <div class="card-head"><h2>Error</h2></div>
+        <div class="error-box" id="error"></div>
+    </section>
+
+    <section class="card hidden" id="card-audit">
+        <div class="card-head">
+            <span class="step">2</span>
+            <h2>Audit</h2>
+            <div class="actions filters" id="filters">
+                <button class="chip active" data-filter="all">All</button>
+                <button class="chip" data-filter="missing">Missing</button>
+                <button class="chip" data-filter="obsolete">Obsolete</button>
+                <button class="btn" id="btn-copy-audit">Copy</button>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat" id="stat-tolls"><div class="label">Tolls</div><div class="value">–</div></div>
+            <div class="stat" id="stat-car"><div class="label">Missing car prices</div><div class="value">–</div></div>
+            <div class="stat" id="stat-moto"><div class="label">Missing moto prices</div><div class="value">–</div></div>
+            <div class="stat" id="stat-obsolete"><div class="label">Obsolete prices</div><div class="value">–</div></div>
+        </div>
+        <div class="audit" id="audit"></div>
+    </section>
+
+    <section class="card hidden" id="card-out">
+        <div class="card-head">
+            <span class="step">3</span>
+            <h2>Output</h2>
+            <span class="hint" id="out-size"></span>
+            <div class="actions">
+                <button class="btn" id="btn-copy-out">Copy</button>
+                <button class="btn" id="btn-download">Download</button>
+            </div>
+        </div>
+        <textarea id="textarea_out" spellcheck="false" readonly></textarea>
+    </section>
+</main>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const input = $('textarea_in');
+    let auditText = '';
+    let outputText = '';
+    let filter = 'all';
+
+    function setStatus(text, kind) {
+        const s = $('status');
+        s.textContent = text;
+        s.className = 'status' + (kind ? ' ' + kind : '');
+    }
+
+    function parseInput() {
+        const raw = input.value.trim();
+        if (!raw) throw new Error('Input is empty');
+        return JSON.parse(raw);
+    }
+
+    function validate() {
+        if (!input.value.trim()) {
+            input.classList.remove('invalid');
+            setStatus('');
+            return;
+        }
+        try {
+            const data = parseInput();
+            input.classList.remove('invalid');
+            const n = Array.isArray(data) ? data.length : (data.tolls ? data.tolls.length : '?');
+            setStatus(`Valid JSON · ${n} toll(s)`);
+        } catch (e) {
+            input.classList.add('invalid');
+            setStatus('Invalid JSON: ' + e.message, 'err');
+        }
+    }
+
+    let validateTimer;
+    input.addEventListener('input', () => {
+        clearTimeout(validateTimer);
+        validateTimer = setTimeout(validate, 300);
+    });
+
+    function loadFile(file) {
+        if (!file) return;
+        file.text().then(text => {
+            input.value = text;
+            validate();
+        });
+    }
+
+    $('btn-open').onclick = () => $('file').click();
+    $('file').onchange = e => loadFile(e.target.files[0]);
+    input.addEventListener('dragover', e => { e.preventDefault(); input.classList.add('dragover'); });
+    input.addEventListener('dragleave', () => input.classList.remove('dragover'));
+    input.addEventListener('drop', e => {
+        e.preventDefault();
+        input.classList.remove('dragover');
+        loadFile(e.dataTransfer.files[0]);
+    });
+
+    $('btn-format').onclick = () => {
+        try {
+            input.value = JSON.stringify(parseInput(), null, 2);
+            validate();
+        } catch (e) {
+            setStatus('Invalid JSON: ' + e.message, 'err');
+        }
+    };
+
+    $('btn-clear').onclick = () => {
+        input.value = '';
+        validate();
+        input.focus();
+    };
+
+    function classify(line) {
+        if (/^Unknown price/.test(line)) return 'missing';
+        if (/obsolete|more up to date/i.test(line)) return 'obsolete';
+        return 'info';
+    }
+
+    function renderAudit() {
+        const box = $('audit');
+        box.replaceChildren();
+        const lines = auditText.split('\n').filter(l => l.trim() !== '');
+        let shown = 0;
+        for (const line of lines) {
+            const kind = classify(line);
+            if (filter !== 'all' && kind !== filter) continue;
+            const div = document.createElement('div');
+            div.className = 'line ' + kind;
+            div.textContent = line;
+            box.appendChild(div);
+            shown++;
+        }
+        if (!shown) {
+            const div = document.createElement('div');
+            div.className = 'empty';
+            div.textContent = filter === 'all' ? 'Nothing to report 🎉' : 'No matching lines';
+            box.appendChild(div);
+        }
+    }
+
+    function setStat(id, value, badKind) {
+        const el = $(id);
+        el.querySelector('.value').textContent = value;
+        el.classList.remove('ok', 'warn', 'err');
+        if (badKind) el.classList.add(Number(value) > 0 ? badKind : 'ok');
+    }
+
+    function readCount(re) {
+        const m = auditText.match(re);
+        return m ? m[1] : '?';
+    }
+
+    $('filters').addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        filter = chip.dataset.filter;
+        document.querySelectorAll('#filters .chip').forEach(c => c.classList.toggle('active', c === chip));
+        renderAudit();
+    });
+
+    async function copy(text, button) {
+        await navigator.clipboard.writeText(text);
+        const label = button.textContent;
+        button.textContent = 'Copied ✓';
+        setTimeout(() => button.textContent = label, 1200);
+    }
+
+    $('btn-copy-out').onclick = e => copy(outputText, e.currentTarget);
+    $('btn-copy-audit').onclick = e => copy(auditText, e.currentTarget);
+    $('btn-download').onclick = () => {
+        const blob = new Blob([outputText], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'tolls-france-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    };
+
+    $('btn-go').onclick = async () => {
+        let payload;
+        try {
+            payload = JSON.stringify(parseInput());
+        } catch (e) {
+            input.classList.add('invalid');
+            setStatus('Invalid JSON: ' + e.message, 'err');
+            return;
+        }
+        const go = $('btn-go');
+        go.disabled = true;
+        go.classList.add('loading');
+        setStatus('Building matrices…');
+        $('card-error').classList.add('hidden');
+        const started = performance.now();
+        try {
+            const resp = await fetch('/updateMatrix/France', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json; charset=utf-8'},
+                body: payload
+            });
+            const text = await resp.text();
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}\n\n${text}`);
+            const data = JSON.parse(text);
+
+            outputText = JSON.stringify(data.tolls);
+            auditText = data.audit || '';
+            $('textarea_out').value = outputText;
+            $('out-size').textContent = (outputText.length / 1024).toFixed(1) + ' KB';
+
+            setStat('stat-tolls', Array.isArray(data.tolls) ? data.tolls.length : '?');
+            setStat('stat-car', readCount(/Missing car prices\s*:\s*(\d+)/), 'err');
+            setStat('stat-moto', readCount(/Missing motorcycles prices\s*:\s*(\d+)/), 'err');
+            setStat('stat-obsolete', readCount(/Obsolete prices\s*:\s*(\d+)/), 'warn');
+            renderAudit();
+
+            $('card-audit').classList.remove('hidden');
+            $('card-out').classList.remove('hidden');
+            setStatus(`Done in ${((performance.now() - started) / 1000).toFixed(1)} s`, 'ok');
+            $('card-audit').scrollIntoView({behavior: 'smooth', block: 'start'});
+        } catch (e) {
+            $('error').textContent = e.message;
+            $('card-error').classList.remove('hidden');
+            setStatus('Request failed', 'err');
+        } finally {
+            go.disabled = false;
+            go.classList.remove('loading');
+        }
+    };
+</script>
 </body>
 </html>

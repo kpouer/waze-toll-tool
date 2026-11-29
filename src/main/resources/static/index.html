@@ -2,9 +2,42 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kpouer's toll support</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a href="france.html">France</a><br/>
+<header class="top">
+    <div class="inner">
+        <div class="logo">€</div>
+        <div>
+            <h1>Waze toll tool</h1>
+            <div class="sub">Fill Waze entry/exit price matrices from operator grids</div>
+        </div>
+    </div>
+</header>
+<main>
+    <section class="card">
+        <div class="card-head"><h2>Choose a country</h2></div>
+        <div class="countries">
+            <a class="country" href="france.html">
+                <span class="flag">🇫🇷</span>
+                <span>
+                    <span class="name">France</span><br>
+                    <span class="desc">APRR, AREA, ASF, Escota, Sanef, Cofiroute…</span>
+                </span>
+            </a>
+        </div>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>How it works</h2></div>
+        <ol class="howto">
+            <li>Export the toll JSON from <a href="https://tolls.waze.com/" target="_blank" rel="noopener">tolls.waze.com</a>.</li>
+            <li>Paste it (or drop the file) on the country page and click <b>Build matrices</b>.</li>
+            <li>Copy or download the result and import it back into Waze.</li>
+            <li>Check the audit for missing or obsolete prices.</li>
+        </ol>
+    </section>
+</main>
 </body>
 </html>
