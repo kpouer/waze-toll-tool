@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,9 +12,9 @@
         <div class="logo">€</div>
         <div>
             <h1>🇫🇷 France</h1>
-            <div class="sub">Build entry/exit price matrices</div>
+            <div class="sub">Génération des matrices de prix entrée/sortie</div>
         </div>
-        <nav><a href="index.html">← All countries</a></nav>
+        <nav><a href="index.html">← Tous les pays</a></nav>
     </div>
 </header>
 
@@ -22,24 +22,24 @@
     <section class="card">
         <div class="card-head">
             <span class="step">1</span>
-            <h2>Input</h2>
-            <span class="hint">JSON from <a href="https://tolls.waze.com/" target="_blank" rel="noopener">tolls.waze.com</a> — paste or drop a file</span>
+            <h2>Entrée</h2>
+            <span class="hint">JSON issu de <a href="https://tolls.waze.com/" target="_blank" rel="noopener">tolls.waze.com</a> — collez-le ou déposez un fichier</span>
             <div class="actions">
-                <button class="btn" id="btn-open">Open file…</button>
-                <button class="btn" id="btn-format">Format</button>
-                <button class="btn" id="btn-clear">Clear</button>
+                <button class="btn" id="btn-open">Ouvrir un fichier…</button>
+                <button class="btn" id="btn-format">Formater</button>
+                <button class="btn" id="btn-clear">Effacer</button>
                 <input type="file" id="file" accept=".json,application/json" class="hidden">
             </div>
         </div>
         <textarea id="textarea_in" spellcheck="false" placeholder='[{"id": "...", "sections": [...], ...}]'></textarea>
         <div class="toolbar">
-            <button class="btn primary" id="btn-go"><span class="spinner"></span>Build matrices</button>
+            <button class="btn primary" id="btn-go"><span class="spinner"></span>Générer les matrices</button>
             <span class="status" id="status"></span>
         </div>
     </section>
 
     <section class="card hidden" id="card-error">
-        <div class="card-head"><h2>Error</h2></div>
+        <div class="card-head"><h2>Erreur</h2></div>
         <div class="error-box" id="error"></div>
     </section>
 
@@ -48,17 +48,17 @@
             <span class="step">2</span>
             <h2>Audit</h2>
             <div class="actions filters" id="filters">
-                <button class="chip active" data-filter="all">All</button>
-                <button class="chip" data-filter="missing">Missing</button>
-                <button class="chip" data-filter="obsolete">Obsolete</button>
-                <button class="btn" id="btn-copy-audit">Copy</button>
+                <button class="chip active" data-filter="all">Tout</button>
+                <button class="chip" data-filter="missing">Manquants</button>
+                <button class="chip" data-filter="obsolete">Obsolètes</button>
+                <button class="btn" id="btn-copy-audit">Copier</button>
             </div>
         </div>
         <div class="stats">
-            <div class="stat" id="stat-tolls"><div class="label">Tolls</div><div class="value">–</div></div>
-            <div class="stat" id="stat-car"><div class="label">Missing car prices</div><div class="value">–</div></div>
-            <div class="stat" id="stat-moto"><div class="label">Missing moto prices</div><div class="value">–</div></div>
-            <div class="stat" id="stat-obsolete"><div class="label">Obsolete prices</div><div class="value">–</div></div>
+            <div class="stat" id="stat-tolls"><div class="label">Péages</div><div class="value">–</div></div>
+            <div class="stat" id="stat-car"><div class="label">Prix voiture manquants</div><div class="value">–</div></div>
+            <div class="stat" id="stat-moto"><div class="label">Prix moto manquants</div><div class="value">–</div></div>
+            <div class="stat" id="stat-obsolete"><div class="label">Prix obsolètes</div><div class="value">–</div></div>
         </div>
         <div class="audit" id="audit"></div>
     </section>
@@ -66,11 +66,11 @@
     <section class="card hidden" id="card-out">
         <div class="card-head">
             <span class="step">3</span>
-            <h2>Output</h2>
+            <h2>Sortie</h2>
             <span class="hint" id="out-size"></span>
             <div class="actions">
-                <button class="btn" id="btn-copy-out">Copy</button>
-                <button class="btn" id="btn-download">Download</button>
+                <button class="btn" id="btn-copy-out">Copier</button>
+                <button class="btn" id="btn-download">Télécharger</button>
             </div>
         </div>
         <textarea id="textarea_out" spellcheck="false" readonly></textarea>
@@ -92,7 +92,7 @@
 
     function parseInput() {
         const raw = input.value.trim();
-        if (!raw) throw new Error('Input is empty');
+        if (!raw) throw new Error('La zone de saisie est vide');
         return JSON.parse(raw);
     }
 
@@ -106,10 +106,10 @@
             const data = parseInput();
             input.classList.remove('invalid');
             const n = Array.isArray(data) ? data.length : (data.tolls ? data.tolls.length : '?');
-            setStatus(`Valid JSON · ${n} toll(s)`);
+            setStatus(`JSON valide · ${n} péage(s)`);
         } catch (e) {
             input.classList.add('invalid');
-            setStatus('Invalid JSON: ' + e.message, 'err');
+            setStatus('JSON invalide : ' + e.message, 'err');
         }
     }
 
@@ -142,7 +142,7 @@
             input.value = JSON.stringify(parseInput(), null, 2);
             validate();
         } catch (e) {
-            setStatus('Invalid JSON: ' + e.message, 'err');
+            setStatus('JSON invalide : ' + e.message, 'err');
         }
     };
 
@@ -175,7 +175,7 @@
         if (!shown) {
             const div = document.createElement('div');
             div.className = 'empty';
-            div.textContent = filter === 'all' ? 'Nothing to report 🎉' : 'No matching lines';
+            div.textContent = filter === 'all' ? 'Rien à signaler 🎉' : 'Aucune ligne correspondante';
             box.appendChild(div);
         }
     }
@@ -203,7 +203,7 @@
     async function copy(text, button) {
         await navigator.clipboard.writeText(text);
         const label = button.textContent;
-        button.textContent = 'Copied ✓';
+        button.textContent = 'Copié ✓';
         setTimeout(() => button.textContent = label, 1200);
     }
 
@@ -224,13 +224,13 @@
             payload = JSON.stringify(parseInput());
         } catch (e) {
             input.classList.add('invalid');
-            setStatus('Invalid JSON: ' + e.message, 'err');
+            setStatus('JSON invalide : ' + e.message, 'err');
             return;
         }
         const go = $('btn-go');
         go.disabled = true;
         go.classList.add('loading');
-        setStatus('Building matrices…');
+        setStatus('Génération des matrices…');
         $('card-error').classList.add('hidden');
         const started = performance.now();
         try {
@@ -246,7 +246,7 @@
             outputText = JSON.stringify(data.tolls);
             auditText = data.audit || '';
             $('textarea_out').value = outputText;
-            $('out-size').textContent = (outputText.length / 1024).toFixed(1) + ' KB';
+            $('out-size').textContent = (outputText.length / 1024).toFixed(1).replace('.', ',') + ' Ko';
 
             setStat('stat-tolls', Array.isArray(data.tolls) ? data.tolls.length : '?');
             setStat('stat-car', readCount(/Missing car prices\s*:\s*(\d+)/), 'err');
@@ -256,12 +256,12 @@
 
             $('card-audit').classList.remove('hidden');
             $('card-out').classList.remove('hidden');
-            setStatus(`Done in ${((performance.now() - started) / 1000).toFixed(1)} s`, 'ok');
+            setStatus(`Terminé en ${((performance.now() - started) / 1000).toFixed(1).replace('.', ',')} s`, 'ok');
             $('card-audit').scrollIntoView({behavior: 'smooth', block: 'start'});
         } catch (e) {
             $('error').textContent = e.message;
             $('card-error').classList.remove('hidden');
-            setStatus('Request failed', 'err');
+            setStatus('Échec de la requête', 'err');
         } finally {
             go.disabled = false;
             go.classList.remove('loading');
